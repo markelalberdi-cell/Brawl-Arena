@@ -146,7 +146,7 @@ body.control-desktop #gameScreen .controls{display:flex!important;flex-direction
  <div class="lobby-top">
   <button class="profile-card" data-action="profile"><span class="profile-icon" id="playerEmojiLabel">⭐</span><span class="profile-name" id="playerNameLabel">JUGADOR</span></button>
   <button class="trophy-card" data-action="trophyRoad" aria-label="Abrir camino de trofeos">🏆 <span id="trophies">0</span><span class="trophy-label">CAMINO DE TROFEOS</span></button>
-  <div class="top-resources"><div class="currency"><span>💎</span><b id="diamonds">0</b></div><div class="currency"><span>🪙</span><b id="coins">100</b></div><button class="settings-button" data-action="drawer">•••</button></div>
+  <div class="top-resources"><div class="currency"><span style="filter:hue-rotate(95deg) saturate(1.8)">💎</span><b id="diamonds">0</b></div><div class="currency"><span>🪙</span><b id="coins">100</b></div><button class="settings-button" data-action="drawer">•••</button></div>
  </div>
  <nav class="lobby-side left"><button data-action="shop"><span class="side-icon">🛒</span>TIENDA</button><button data-action="heroes"><span class="side-icon">🦸</span>PERSONAJES</button><button data-action="catalog"><span class="side-icon">🎨</span>CATÁLOGO</button></nav>
  <div class="lobby-center"><h1 class="lobby-logo">BRAWL<br>ARENA</h1><div class="lobby-subtitle">¡LA BATALLA COMIENZA!</div><div class="lobby-mascot"><button id="mascotButton" data-action="heroes" aria-label="Abrir personajes"><div class="mascot-face" id="equippedMascot">🤠</div><div class="mascot-name" id="equippedMascotName">ROCKY</div></button><div class="mascot-shadow"></div></div></div>
@@ -326,7 +326,7 @@ function updateHeistHUD(){if(currentMode!=="heist")return;$("heistKills").textCo
 function updateStats(){if(!player)return;$("hp").textContent=Math.max(0,Math.ceil(player.hp));$("gemCount").textContent=""+gemCount;$("timer").textContent=countdown===null?"--":countdown.toFixed(1)+"s";if(currentMode==="survival")updateSurvivalProgress();if(currentMode==="heist")updateHeistHUD()}
 function draw(){ctx.clearRect(0,0,600,480);ctx.fillStyle="#347a52";ctx.fillRect(0,0,600,480);ctx.strokeStyle="#478c5c";for(let x=0;x<600;x+=40)for(let y=0;y<480;y+=40)ctx.strokeRect(x,y,40,40);
  walls.forEach(w=>{ctx.fillStyle="#bd925a";ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle="#79522f";ctx.strokeRect(w.x,w.y,w.w,w.h)});
- gems.forEach(g=>{ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.PI/4);ctx.fillStyle="#53e9ff";ctx.shadowColor="#8dfaff";ctx.shadowBlur=18;ctx.fillRect(-9,-9,18,18);ctx.restore()});
+ gems.forEach(g=>{ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.PI/4);ctx.fillStyle="#a855f7";ctx.shadowColor="#d8b4fe";ctx.shadowBlur=18;ctx.fillRect(-9,-9,18,18);ctx.restore()});
  if(safe&&currentMode==="heist"){ctx.fillStyle="#6e4a32";ctx.fillRect(safe.x-25,safe.y-25,50,50);ctx.strokeStyle="#ffd45b";ctx.lineWidth=4;ctx.strokeRect(safe.x-25,safe.y-25,50,50);ctx.fillStyle="white";ctx.font="bold 13px Arial";ctx.fillText("CAJA",safe.x-17,safe.y+5);ctx.fillStyle="#222";ctx.fillRect(safe.x-32,safe.y-38,64,7);ctx.fillStyle="#55ed75";ctx.fillRect(safe.x-32,safe.y-38,64*Math.max(0,safe.hp/safe.maxHp),7)}
  function drawCharacterEmoji(emoji,x,y,size=30,filter="none"){ctx.save();ctx.filter=filter;ctx.font=`${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(emoji,x,y);ctx.restore()}
  allies.forEach(a=>{drawCharacterEmoji("🤖",a.x,a.y,30)});
