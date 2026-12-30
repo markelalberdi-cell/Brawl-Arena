@@ -4,6 +4,8 @@ const { randomBytes } = require("crypto");
 
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const VALID_MODES = new Set(["gems", "survival", "heist"]);
+const VALID_GAME_TYPES = new Set(["coop", "pvp"]);
+const VALID_PVP_FORMATS = new Set(["ffa", "duel", "teams"]);
 const privateRoomCodes = new Map();
 
 function makeRoomCode() {
@@ -35,6 +37,7 @@ class PlayerState extends Schema {
     this.angle = 0;
     this.hero = 0;
     this.ready = false;
+    this.team = 0;
   }
 }
 defineTypes(PlayerState, {
@@ -43,7 +46,8 @@ defineTypes(PlayerState, {
   y: "number",
   angle: "number",
   hero: "number",
-  ready: "boolean"
+  ready: "boolean",
+  team: "number"
 });
 
 class BrawlRoomState extends Schema {
@@ -53,13 +57,17 @@ class BrawlRoomState extends Schema {
     this.mode = "gems";
     this.status = "waiting";
     this.roomCode = "";
+    this.gameType = "coop";
+    this.format = "coop";
   }
 }
 defineTypes(BrawlRoomState, {
   players: { map: PlayerState },
   mode: "string",
   status: "string",
-  roomCode: "string"
+  roomCode: "string",
+  gameType: "string",
+  format: "string"
 });
 
 class BrawlRoom extends Room {
@@ -78,6 +86,11 @@ class BrawlRoom extends Room {
 
     const requestedMode = String(options.mode || "gems");
     this.state.mode = VALID_MODES.has(requestedMode) ? requestedMode : "gems";
+    const requestedType = String(options.gameType || "coop");
+    this.state.gameType = VALID_GAME_TYPES.has(requestedType) ? requestedType : "coop";
+    const requestedFormat = String(options.format || "coop");
+    this.state.format = this.state.gameType === "coop" ? "coop" : (VALID_PVP_FORMATS.has(requestedFormat) ? requestedFormat : "ffa");
+    this.maxClients = this.state.gameType === "pvp" && this.state.format === "duel" ? 2 : 4;
 
     const isPrivate = options.private === true;
     if (isPrivate) {
@@ -87,7 +100,7 @@ class BrawlRoom extends Room {
       this.state.roomCode = this.privateCode;
     }
 
-    this.setMetadata({ mode: this.state.mode, private: isPrivate });
+    this.setMetadata({ mode: this.state.mode, gameType: this.state.gameType, format: this.state.format, private: isPrivate });
 
     this.onMessage("player:update", (client, payload = {}) => {
       const player = this.state.players.get(client.sessionId);
@@ -134,6 +147,8 @@ class BrawlRoom extends Room {
     const player = new PlayerState();
     player.name = safeName(options.name);
     player.hero = Math.round(safeNumber(options.hero, 0, 0, 4));
+    const playerIndex = this.clients.length - 1;
+    player.team = this.state.gameType === "coop" ? 0 : (this.state.format === "teams" ? playerIndex % 2 : playerIndex);
     this.state.players.set(client.sessionId, player);
 
     if (!this.hostSessionId) this.hostSessionId = client.sessionId;
@@ -143,13 +158,16 @@ class BrawlRoom extends Room {
       roomCode: this.privateCode,
       isHost: client.sessionId === this.hostSessionId,
       mode: this.state.mode,
+      gameType: this.state.gameType,
+      format: this.state.format,
       maxPlayers: this.maxClients
     });
 
     this.broadcast("player:joined", {
       sessionId: client.sessionId,
       name: player.name,
-      hero: player.hero
+      hero: player.hero,
+      team: player.team
     }, { except: client });
   }
 
