@@ -27,7 +27,7 @@ function accountRateLimit(request, response, next) {
 app.use("/api/accounts", accountRateLimit);
 
 function getSupabaseConfig() {
-  const url = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const url = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   if (!url || !serviceKey) throw new Error("El sistema de cuentas aún no está configurado en el servidor.");
   return { url, serviceKey };
