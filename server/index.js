@@ -43,7 +43,7 @@ app.get("/api/rooms/:code", (request, response) => {
 const server = http.createServer(app);
 const gameServer = new colyseus.Server({ server });
 
-gameServer.define("brawl_arena", BrawlRoom).filterBy(["mode"]);
+gameServer.define("brawl_arena", BrawlRoom).filterBy(["mode", "gameType", "format"]);
 
 server.listen(port, "0.0.0.0", () => {
   console.log(`Brawl Arena Multiplayer escuchando en el puerto ${port}`);
