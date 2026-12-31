@@ -1,5 +1,5 @@
 const CACHE_NAME = "brawl-arena-pwa-v1";
-const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icon.svg"];
+const APP_SHELL = ["/", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
