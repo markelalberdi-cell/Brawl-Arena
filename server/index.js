@@ -132,6 +132,7 @@ app.put("/api/accounts/:code", async (request, response) => {
     const existing = await supabaseRequest("player_accounts?select=game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
     if (!existing || !existing.length) return response.status(404).json({ error: "No se encontró la cuenta." });
     if (existing[0].game_data && existing[0].game_data._leaderboard) gameData._leaderboard = existing[0].game_data._leaderboard;
+    if (existing[0].game_data && existing[0].game_data._social) gameData._social = existing[0].game_data._social;
     const rows = await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(accountCode), {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
@@ -144,6 +145,96 @@ app.put("/api/accounts/:code", async (request, response) => {
   }
 });
 
+
+
+function cleanSocial(value) {
+  const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return {
+    friendCode: /^[A-F0-9]{8}$/.test(String(source.friendCode || "")) ? String(source.friendCode) : "",
+    requests: Array.isArray(source.requests) ? source.requests.filter(x => x && /^[A-F0-9]{8}$/.test(String(x.friendCode || ""))).slice(0, 100) : [],
+    friends: Array.isArray(source.friends) ? source.friends.filter(x => x && /^[A-F0-9]{8}$/.test(String(x.friendCode || ""))).slice(0, 200) : []
+  };
+}
+async function findAccountByFriendCode(friendCode) {
+  const rows = await supabaseRequest("player_accounts?select=account_code,game_data&limit=1000");
+  return (rows || []).find(row => cleanSocial(row.game_data && row.game_data._social).friendCode === friendCode) || null;
+}
+async function updateSocialAccount(row, social) {
+  const gameData = row.game_data && typeof row.game_data === "object" ? row.game_data : {};
+  gameData._social = cleanSocial(social);
+  const updated = await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(row.account_code), {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ game_data: gameData, updated_at: new Date().toISOString() })
+  });
+  if (!updated || !updated.length) throw new Error("No se pudo guardar la lista de amigos.");
+  return gameData._social;
+}
+app.post("/api/friends/profile", async (request, response) => {
+  try {
+    const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
+    if (!/^[A-F0-9]{32}$/.test(accountCode)) return response.status(400).json({ error: "Código de cuenta no válido." });
+    const rows = await supabaseRequest("player_accounts?select=account_code,game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
+    if (!rows || !rows.length) return response.status(404).json({ error: "No se encontró la cuenta." });
+    const social = cleanSocial(rows[0].game_data && rows[0].game_data._social);
+    if (!social.friendCode) social.friendCode = crypto.randomBytes(4).toString("hex").toUpperCase();
+    const saved = await updateSocialAccount(rows[0], social);
+    return response.json({ friendCode: saved.friendCode, requests: saved.requests, friends: saved.friends });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo abrir Amigos." });
+  }
+});
+app.post("/api/friends/request", async (request, response) => {
+  try {
+    const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
+    const friendCode = String(request.body && request.body.friendCode || "").toUpperCase().replace(/[^A-F0-9]/g, "");
+    const playerName = String(request.body && request.body.playerName || "JUGADOR").replace(/[<>]/g, "").trim().slice(0, 20) || "JUGADOR";
+    if (!/^[A-F0-9]{32}$/.test(accountCode) || !/^[A-F0-9]{8}$/.test(friendCode)) return response.status(400).json({ error: "Código de amigo no válido." });
+    const ownRows = await supabaseRequest("player_accounts?select=account_code,game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
+    if (!ownRows || !ownRows.length) return response.status(404).json({ error: "No se encontró tu cuenta." });
+    const ownSocial = cleanSocial(ownRows[0].game_data && ownRows[0].game_data._social);
+    if (!ownSocial.friendCode) ownSocial.friendCode = crypto.randomBytes(4).toString("hex").toUpperCase();
+    if (ownSocial.friendCode === friendCode) return response.status(400).json({ error: "No puedes enviarte una solicitud a ti mismo." });
+    if (ownSocial.friends.some(x => x.friendCode === friendCode)) return response.status(409).json({ error: "Ese jugador ya está en tu lista de amigos." });
+    const target = await findAccountByFriendCode(friendCode);
+    if (!target) return response.status(404).json({ error: "No se encontró ningún jugador con ese código." });
+    const targetSocial = cleanSocial(target.game_data && target.game_data._social);
+    if (targetSocial.friends.some(x => x.friendCode === ownSocial.friendCode)) return response.status(409).json({ error: "Ya sois amigos." });
+    if (targetSocial.requests.some(x => x.friendCode === ownSocial.friendCode)) return response.status(409).json({ error: "Ya has enviado una solicitud a ese jugador." });
+    targetSocial.requests.push({ friendCode: ownSocial.friendCode, name: playerName, createdAt: new Date().toISOString() });
+    await updateSocialAccount(target, targetSocial);
+    await updateSocialAccount(ownRows[0], ownSocial);
+    return response.json({ sent: true });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo enviar la solicitud." });
+  }
+});
+app.post("/api/friends/respond", async (request, response) => {
+  try {
+    const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
+    const requesterCode = String(request.body && request.body.requesterCode || "").toUpperCase().replace(/[^A-F0-9]/g, "");
+    const accept = request.body && request.body.accept === true;
+    if (!/^[A-F0-9]{32}$/.test(accountCode) || !/^[A-F0-9]{8}$/.test(requesterCode)) return response.status(400).json({ error: "Solicitud no válida." });
+    const ownRows = await supabaseRequest("player_accounts?select=account_code,game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
+    if (!ownRows || !ownRows.length) return response.status(404).json({ error: "No se encontró tu cuenta." });
+    const ownSocial = cleanSocial(ownRows[0].game_data && ownRows[0].game_data._social);
+    const pending = ownSocial.requests.find(x => x.friendCode === requesterCode);
+    if (!pending) return response.status(404).json({ error: "La solicitud ya no está disponible." });
+    ownSocial.requests = ownSocial.requests.filter(x => x.friendCode !== requesterCode);
+    if (accept) {
+      const requester = await findAccountByFriendCode(requesterCode);
+      if (!requester) return response.status(404).json({ error: "La cuenta del jugador ya no existe." });
+      const requesterSocial = cleanSocial(requester.game_data && requester.game_data._social);
+      if (!ownSocial.friends.some(x => x.friendCode === requesterCode)) ownSocial.friends.push({ friendCode: requesterCode, name: pending.name || "JUGADOR" });
+      if (!requesterSocial.friends.some(x => x.friendCode === ownSocial.friendCode)) requesterSocial.friends.push({ friendCode: ownSocial.friendCode, name: String(request.body.playerName || "JUGADOR").replace(/[<>]/g, "").slice(0, 20) });
+      await updateSocialAccount(requester, requesterSocial);
+    }
+    const saved = await updateSocialAccount(ownRows[0], ownSocial);
+    return response.json({ accepted: accept, requests: saved.requests, friends: saved.friends });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo responder a la solicitud." });
+  }
+});
 
 // Leaderboard API routes — deployed revision marker
 app.post("/api/leaderboard/publish", async (request, response) => {
