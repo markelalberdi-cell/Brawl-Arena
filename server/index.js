@@ -100,6 +100,18 @@ app.post("/api/accounts/create", async (request, response) => {
   }
 });
 
+app.get("/api/accounts/:code", async (request, response) => {
+  try {
+    const accountCode = normalizeAccountCode(request.params.code);
+    if (!/^[A-F0-9]{32}$/.test(accountCode)) return response.status(400).json({ error: "Código de cuenta no válido." });
+    const rows = await supabaseRequest("player_accounts?select=game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
+    if (!rows || !rows.length) return response.status(404).json({ error: "No se encontró la cuenta." });
+    return response.json({ gameData: rows[0].game_data, serverNow: new Date().toISOString() });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo recuperar el progreso." });
+  }
+});
+
 app.post("/api/accounts/restore", async (request, response) => {
   try {
     const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
