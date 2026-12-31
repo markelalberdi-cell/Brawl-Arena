@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Brawl Arena",
+  "short_name": "Brawl Arena",
+  "description": "Juega a Brawl Arena, el juego multijugador de acción.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17172e",
+  "theme_color": "#5313b9",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
