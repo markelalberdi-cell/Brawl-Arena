@@ -133,6 +133,7 @@ app.put("/api/accounts/:code", async (request, response) => {
     if (!existing || !existing.length) return response.status(404).json({ error: "No se encontró la cuenta." });
     if (existing[0].game_data && existing[0].game_data._leaderboard) gameData._leaderboard = existing[0].game_data._leaderboard;
     if (existing[0].game_data && existing[0].game_data._social) gameData._social = existing[0].game_data._social;
+    if (existing[0].game_data && existing[0].game_data._club) gameData._club = existing[0].game_data._club;
     const rows = await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(accountCode), {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
@@ -268,6 +269,19 @@ app.post("/api/clubs/action", async (request, response) => {
       club = cleanClub(leader.game_data._club);
     } else if (action === "leave") {
       if (!club) return response.status(400).json({ error: "No perteneces a ningún club." });
+      if (club.owner === accountCode) {
+        for (const member of rows || []) {
+          const memberClub = cleanClub(member.game_data && member.game_data._club);
+          if (memberClub && memberClub.code === club.code) {
+            const memberData = member.game_data && typeof member.game_data === "object" ? member.game_data : {};
+            delete memberData._club;
+            await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(member.account_code), {
+              method: "PATCH", headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({ game_data: memberData, updated_at: new Date().toISOString() })
+            });
+          }
+        }
+      }
       club = null;
     } else if (action !== "profile") {
       return response.status(400).json({ error: "Acción de club no válida." });
