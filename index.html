@@ -264,7 +264,45 @@ const PLAYER_TITLES=[
 {id:"trophy_2000",name:"DEIDAD DEL ARENA",icon:"🌌",tier:"EXTREMO",desc:"Alcanza 2.000 copas.",test:()=>trophies>=2000},
 {id:"streak_20",name:"RACHA IMPOSIBLE",icon:"🔥",tier:"EXTREMO",desc:"Consigue una racha de 20 victorias.",test:()=>bestStreak>=20},
 {id:"all_modes_100",name:"DOMINADOR TOTAL",icon:"🏆",tier:"EXTREMO",desc:"Gana 100 partidas en cada modo.",test:()=>gemWins>=100&&survivalWins>=100&&statsData.heistWins>=100},
-{id:"games_2000",name:"ETERNO",icon:"♾️",tier:"EXTREMO",desc:"Juega 2.000 partidas.",test:()=>statsData.games>=2000}
+{id:"games_2000",name:"ETERNO",icon:"♾️",tier:"EXTREMO",desc:"Juega 2.000 partidas.",test:()=>statsData.games>=2000},
+{id:"games_5",name:"CALENTANDO",icon:"🎮",tier:"FÁCIL",desc:"Juega 5 partidas.",test:()=>statsData.games>=5},
+{id:"kills_25",name:"PUNTERÍA FINA",icon:"🎯",tier:"FÁCIL",desc:"Derrota 25 robots.",test:()=>statsData.kills>=25},
+{id:"wins_2",name:"DOBLE VICTORIA",icon:"🥈",tier:"FÁCIL",desc:"Consigue 2 victorias.",test:()=>wins>=2},
+{id:"trophy_100",name:"CENTENARIO",icon:"💯",tier:"FÁCIL",desc:"Alcanza 100 copas.",test:()=>trophies>=100},
+{id:"streak_2",name:"BUEN COMIENZO",icon:"✨",tier:"FÁCIL",desc:"Consigue una racha de 2 victorias.",test:()=>bestStreak>=2},
+{id:"gem_3",name:"BRILLO GEMELO",icon:"💎",tier:"FÁCIL",desc:"Gana 3 partidas de Atrapagemas.",test:()=>gemWins>=3},
+{id:"survival_3",name:"AGUANTADOR",icon:"🌿",tier:"FÁCIL",desc:"Gana 3 partidas de Supervivencia.",test:()=>survivalWins>=3},
+{id:"heist_3",name:"GUARDIÁN DE LA CAJA",icon:"🔐",tier:"FÁCIL",desc:"Gana 3 partidas de Asedio.",test:()=>statsData.heistWins>=3},
+{id:"games_50",name:"VETERANO",icon:"🕹️",tier:"MEDIO",desc:"Juega 50 partidas.",test:()=>statsData.games>=50},
+{id:"kills_250",name:"CAZADOR EXPERTO",icon:"🤖",tier:"MEDIO",desc:"Derrota 250 robots.",test:()=>statsData.kills>=250},
+{id:"wins_50",name:"MEDIO CENTENAR",icon:"🏅",tier:"MEDIO",desc:"Consigue 50 victorias.",test:()=>wins>=50},
+{id:"trophy_500",name:"GRAN CAMPEÓN",icon:"🏆",tier:"MEDIO",desc:"Alcanza 500 copas.",test:()=>trophies>=500},
+{id:"streak_7",name:"SIETE AL HILO",icon:"🔥",tier:"MEDIO",desc:"Consigue una racha de 7 victorias.",test:()=>bestStreak>=7},
+{id:"gem_15",name:"CUSTODIO DE GEMAS",icon:"💠",tier:"MEDIO",desc:"Gana 15 partidas de Atrapagemas.",test:()=>gemWins>=15},
+{id:"survival_15",name:"RESISTENCIA",icon:"🛡️",tier:"MEDIO",desc:"Gana 15 partidas de Supervivencia.",test:()=>survivalWins>=15},
+{id:"heist_15",name:"ASALTANTE",icon:"💥",tier:"MEDIO",desc:"Gana 15 partidas de Asedio.",test:()=>statsData.heistWins>=15},
+{id:"games_250",name:"ADICTO A LA ARENA",icon:"🎮",tier:"DIFÍCIL",desc:"Juega 250 partidas.",test:()=>statsData.games>=250},
+{id:"kills_1000",name:"CIBERCAZADOR",icon:"⚙️",tier:"DIFÍCIL",desc:"Derrota 1.000 robots.",test:()=>statsData.kills>=1000},
+{id:"wins_200",name:"HÉROE DEL ARENA",icon:"🦸",tier:"DIFÍCIL",desc:"Consigue 200 victorias.",test:()=>wins>=200},
+{id:"trophy_1000",name:"MIL COPAS",icon:"🏆",tier:"DIFÍCIL",desc:"Alcanza 1.000 copas.",test:()=>trophies>=1000},
+{id:"streak_15",name:"QUINCE VICTORIAS",icon:"⚡",tier:"DIFÍCIL",desc:"Consigue una racha de 15 victorias.",test:()=>bestStreak>=15},
+{id:"gem_50",name:"SEÑOR DE LOS CRISTALES",icon:"💎",tier:"DIFÍCIL",desc:"Gana 50 partidas de Atrapagemas.",test:()=>gemWins>=50},
+{id:"survival_50",name:"LEYENDA SUPERVIVIENTE",icon:"🌠",tier:"DIFÍCIL",desc:"Gana 50 partidas de Supervivencia.",test:()=>survivalWins>=50},
+{id:"heist_50",name:"MAESTRO DE LA CAJA",icon:"🏦",tier:"DIFÍCIL",desc:"Gana 50 partidas de Asedio.",test:()=>statsData.heistWins>=50},
+{id:"kills_5000",name:"DEVORADOR DE ROBOTS",icon:"☠️",tier:"EXTREMO",desc:"Derrota 5.000 robots.",test:()=>statsData.kills>=5000},
+{id:"wins_1000",name:"INMORTAL DEL ARENA",icon:"♛",tier:"EXTREMO",desc:"Consigue 1.000 victorias.",test:()=>wins>=1000},
+{id:"trophy_5000",name:"EMPERADOR DE COPAS",icon:"👑",tier:"EXTREMO",desc:"Alcanza 5.000 copas.",test:()=>trophies>=5000},
+{id:"streak_30",name:"TREINTA IMPARABLES",icon:"🔥",tier:"EXTREMO",desc:"Consigue una racha de 30 victorias.",test:()=>bestStreak>=30},
+{id:"games_5000",name:"ALMA DE LA ARENA",icon:"♾️",tier:"EXTREMO",desc:"Juega 5.000 partidas.",test:()=>statsData.games>=5000},
+{id:"gem_100",name:"SOBERANO DE GEMAS",icon:"💎",tier:"EXTREMO",desc:"Gana 100 partidas de Atrapagemas.",test:()=>gemWins>=100},
+{id:"survival_100",name:"FANTASMA SUPERVIVIENTE",icon:"👻",tier:"EXTREMO",desc:"Gana 100 partidas de Supervivencia.",test:()=>survivalWins>=100},
+{id:"heist_100",name:"SEÑOR DEL ASEDIO",icon:"🏰",tier:"EXTREMO",desc:"Gana 100 partidas de Asedio.",test:()=>statsData.heistWins>=100},
+{id:"score_5000",name:"RÉCORD CÓSMICO",icon:"🌌",tier:"EXTREMO",desc:"Consigue 5.000 puntos de récord.",test:()=>statsData.highestScore>=5000},
+{id:"all_modes_250",name:"TRIUNFO ABSOLUTO",icon:"🥇",tier:"EXTREMO",desc:"Gana 250 partidas en cada modo.",test:()=>gemWins>=250&&survivalWins>=250&&statsData.heistWins>=250},
+{id:"trophy_10000",name:"LEYENDA ETERNA",icon:"🌟",tier:"EXTREMO",desc:"Alcanza 10.000 copas.",test:()=>trophies>=10000},
+{id:"wins_2500",name:"CAMPEÓN INALCANZABLE",icon:"🏆",tier:"EXTREMO",desc:"Consigue 2.500 victorias.",test:()=>wins>=2500},
+{id:"kills_10000",name:"APOCALIPSIS ROBÓTICO",icon:"🤖",tier:"EXTREMO",desc:"Derrota 10.000 robots.",test:()=>statsData.kills>=10000},
+{id:"streak_50",name:"RACHA DE LEYENDA",icon:"⚡",tier:"EXTREMO",desc:"Consigue una racha de 50 victorias.",test:()=>bestStreak>=50}
 ];
 function readPlayerTitles(){try{const x=JSON.parse(localStorage.getItem("ba_titlesUnlocked")||"[]");return Array.isArray(x)?x:[]}catch(e){return []}}
 function refreshPlayerTitles(){const unlocked=readPlayerTitles(),fresh=PLAYER_TITLES.filter(t=>!unlocked.includes(t.id)&&t.test());if(fresh.length){unlocked.push(...fresh.map(t=>t.id));localStorage.setItem("ba_titlesUnlocked",JSON.stringify([...new Set(unlocked)]));}return unlocked}
@@ -274,7 +312,7 @@ function openTitles(){refreshPlayerTitles();renderPlayerTitles();showScreen("tit
 function renderPlayerTitles(){const unlocked=refreshPlayerTitles(),equipped=equippedPlayerTitle();$("titlesSummary").innerHTML="<b>"+unlocked.length+" / "+PLAYER_TITLES.length+" desbloqueados</b><span>"+(equipped?"Equipado: "+equipped.name:"Sin título equipado")+"</span>";const tiers=["FÁCIL","MEDIO","DIFÍCIL","EXTREMO"];const colors={"FÁCIL":"#65ed9a","MEDIO":"#63c7ff","DIFÍCIL":"#c084fc","EXTREMO":"#ff7777"};$("titlesList").innerHTML=tiers.map(tier=>'<section class="title-group"><h2 style="color:'+colors[tier]+'">'+tier+'</h2>'+PLAYER_TITLES.filter(t=>t.tier===tier).map(t=>{const has=unlocked.includes(t.id),isOn=equipped?.id===t.id;return '<article class="title-card '+(has?"unlocked":"locked")+' '+(isOn?"equipped":"")+'"><span class="title-icon">'+t.icon+'</span><div class="title-copy"><strong>'+t.name+(isOn?" · EQUIPADO":"")+'</strong><small>'+(has?"✅ Desbloqueado":t.desc)+'</small></div>'+(has?'<button data-action="equipTitle" data-equip-title="'+t.id+'">'+(isOn?"EQUIPADO":"EQUIPAR")+'</button>':'<small>🔒</small>')+'</article>'}).join("")+'</section>').join("");refreshEquippedTitleLabels()}
 function equipPlayerTitle(id){const unlocked=refreshPlayerTitles();if(!unlocked.includes(id))return;localStorage.setItem("ba_equippedTitle",id);renderPlayerTitles();refreshEquippedTitleLabels();saveData()}
 
-const UPDATE_GIFT_VERSIONS=["update-2026-12-31-shop-reorder-v2","update-2026-12-31-cumulative-gift-v3","update-2026-12-31-rainbow-skins-catalog-v1","update-2026-12-31-rainbow-rocky-hue-ring-v1","update-2026-12-31-rainbow-all-heroes-rotating-ring-v1","update-2026-12-31-all-unowned-skins-practice-v1","update-2026-12-31-event-calendar-v1","update-2026-12-31-trophy-claim-button-position-v1","update-2026-12-31-player-titles-30-v1"];
+const UPDATE_GIFT_VERSIONS=["update-2026-12-31-shop-reorder-v2","update-2026-12-31-cumulative-gift-v3","update-2026-12-31-rainbow-skins-catalog-v1","update-2026-12-31-rainbow-rocky-hue-ring-v1","update-2026-12-31-rainbow-all-heroes-rotating-ring-v1","update-2026-12-31-all-unowned-skins-practice-v1","update-2026-12-31-event-calendar-v1","update-2026-12-31-trophy-claim-button-position-v1","update-2026-12-31-player-titles-30-v1","update-2026-12-31-player-titles-72-v1"];
 const BLING_PASS_START_MONTH="2027-01";
 const BEA_RELEASE_MONTH="2027-01";
 const PIPER_RELEASE_MONTH="2026-12";
