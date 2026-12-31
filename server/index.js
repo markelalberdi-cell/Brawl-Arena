@@ -236,6 +236,60 @@ app.post("/api/friends/respond", async (request, response) => {
   }
 });
 
+
+function cleanClub(value) {
+  const x = value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  if (!x || !/^[A-F0-9]{8}$/.test(String(x.code || ""))) return null;
+  return { code: String(x.code), name: String(x.name || "CLUB").replace(/[<>]/g, "").trim().slice(0, 20) || "CLUB", owner: /^[A-F0-9]{32}$/.test(String(x.owner || "")) ? String(x.owner) : "" };
+}
+app.post("/api/clubs/action", async (request, response) => {
+  try {
+    const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
+    const action = String(request.body && request.body.action || "");
+    if (!/^[A-F0-9]{32}$/.test(accountCode)) return response.status(400).json({ error: "Código de cuenta no válido." });
+    const rows = await supabaseRequest("player_accounts?select=account_code,game_data&limit=1000");
+    const own = (rows || []).find(row => row.account_code === accountCode);
+    if (!own) return response.status(404).json({ error: "No se encontró tu cuenta." });
+    const ownData = own.game_data && typeof own.game_data === "object" ? own.game_data : {};
+    let club = cleanClub(ownData._club);
+    const playerName = String(request.body && request.body.playerName || "JUGADOR").replace(/[<>]/g, "").trim().slice(0, 20) || "JUGADOR";
+    if (action === "create") {
+      const name = String(request.body && request.body.name || "").replace(/[<>]/g, "").trim().slice(0, 20);
+      if (name.length < 3) return response.status(400).json({ error: "El nombre del club debe tener entre 3 y 20 caracteres." });
+      if (club) return response.status(409).json({ error: "Ya perteneces a un club. Sal de él antes de crear otro." });
+      const code = crypto.randomBytes(4).toString("hex").toUpperCase();
+      club = { code, name, owner: accountCode };
+    } else if (action === "join") {
+      const code = String(request.body && request.body.code || "").toUpperCase().replace(/[^A-F0-9]/g, "");
+      if (!/^[A-F0-9]{8}$/.test(code)) return response.status(400).json({ error: "Introduce un código de club de 8 caracteres." });
+      if (club) return response.status(409).json({ error: "Ya perteneces a un club. Sal de él primero." });
+      const leader = (rows || []).find(row => cleanClub(row.game_data && row.game_data._club)?.code === code);
+      if (!leader) return response.status(404).json({ error: "No se encontró ese club." });
+      club = cleanClub(leader.game_data._club);
+    } else if (action === "leave") {
+      if (!club) return response.status(400).json({ error: "No perteneces a ningún club." });
+      club = null;
+    } else if (action !== "profile") {
+      return response.status(400).json({ error: "Acción de club no válida." });
+    }
+    if (action !== "profile") {
+      if (club) ownData._club = club; else delete ownData._club;
+      await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(accountCode), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ game_data: ownData, updated_at: new Date().toISOString() })
+      });
+    }
+    const current = action === "profile" ? cleanClub(ownData._club) : club;
+    let members = [];
+    if (current) members = (rows || []).filter(row => cleanClub(row.game_data && row.game_data._club)?.code === current.code)
+      .map(row => ({ name: String(row.game_data && row.game_data.ba_playerName || (row.account_code === accountCode ? playerName : "JUGADOR")).replace(/[<>]/g, "").slice(0, 20), owner: row.account_code === current.owner }))
+      .slice(0, 100);
+    return response.json({ club: current, members });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo completar la acción del club." });
+  }
+});
+
 // Leaderboard API routes — deployed revision marker
 app.post("/api/leaderboard/publish", async (request, response) => {
   try {
