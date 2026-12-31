@@ -145,6 +145,7 @@ app.put("/api/accounts/:code", async (request, response) => {
 });
 
 
+// Leaderboard API routes — deployed revision marker
 app.post("/api/leaderboard/publish", async (request, response) => {
   try {
     const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
