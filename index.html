@@ -180,7 +180,7 @@ body.control-desktop #gameScreen .controls{display:flex!important;flex-direction
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const UPDATE_GIFT_ID="update-2026-12-31-world-leaderboard-fix";
+const UPDATE_GIFT_ID="update-2026-12-31-leaderboard-http-diagnostic";
 const BLING_PASS_START_MONTH="2027-01";
 const BEA_RELEASE_MONTH="2027-01";
 const PIPER_RELEASE_MONTH="2026-12";
@@ -197,7 +197,7 @@ let accountSyncTimer=null,accountSyncBusy=false;
 function getAccountSnapshot(){const data={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith("ba_")&&key!=="ba_accountCode")data[key]=localStorage.getItem(key)}return data}
 function formatAccountCode(code){return String(code||"").replace(/(.{4})/g,"$1 ").trim()}
 function setAccountStatus(message){const el=$("accountStatus");if(el)el.textContent=message}
-async function accountRequest(path,options={}){const response=await fetch(MULTI_SERVER_URL+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"No se pudo completar la operación.");return data}
+async function accountRequest(path,options={}){const response=await fetch(MULTI_SERVER_URL+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){data={}}if(!response.ok){const detail=data.error||raw.slice(0,180)||"Respuesta vacía";throw new Error("HTTP "+response.status+" en "+path+": "+detail)}return data}
 async function ensurePlayerAccount(){const existing=localStorage.getItem("ba_accountCode");if(existing){$("accountCodeDisplay").textContent=formatAccountCode(existing);return existing} $("accountCodeDisplay").textContent="CREANDO CÓDIGO…";setAccountStatus("Creando tu cuenta…");const data=await accountRequest("/api/accounts/create",{method:"POST",body:JSON.stringify({gameData:getAccountSnapshot()})});if(!data.accountCode)throw new Error("El servidor no devolvió un código.");localStorage.setItem("ba_accountCode",data.accountCode);$("accountCodeDisplay").textContent=formatAccountCode(data.accountCode);setAccountStatus("¡Cuenta creada! Tu progreso se guardará automáticamente.");return data.accountCode}
 function scheduleAccountSave(){const code=localStorage.getItem("ba_accountCode");if(!code||accountSyncBusy)return;if(accountSyncTimer)clearTimeout(accountSyncTimer);accountSyncTimer=setTimeout(async()=>{accountSyncBusy=true;try{await accountRequest("/api/accounts/"+encodeURIComponent(code),{method:"PUT",body:JSON.stringify({gameData:getAccountSnapshot()})});if($("accountModal")&&!$("accountModal").classList.contains("hidden"))setAccountStatus("Progreso guardado automáticamente.");}catch(error){console.warn("No se pudo sincronizar la cuenta:",error);if($("accountModal")&&!$("accountModal").classList.contains("hidden"))setAccountStatus("No se pudo guardar. Se reintentará al cambiar el progreso.");}finally{accountSyncBusy=false}},1500)}
 function openAccountPanel(){$("accountModal").classList.remove("hidden");$("sideDrawer").classList.add("hidden");const code=localStorage.getItem("ba_accountCode");if(code){$("accountCodeDisplay").textContent=formatAccountCode(code);setAccountStatus("Tu cuenta está vinculada.");}else ensurePlayerAccount().catch(error=>{ $("accountCodeDisplay").textContent="NO DISPONIBLE";setAccountStatus(error.message);});}
