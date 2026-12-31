@@ -129,6 +129,9 @@ app.put("/api/accounts/:code", async (request, response) => {
     const accountCode = normalizeAccountCode(request.params.code);
     if (!/^[A-F0-9]{32}$/.test(accountCode)) return response.status(400).json({ error: "Código de cuenta no válido." });
     const gameData = cleanAccountSnapshot(request.body && request.body.gameData);
+    const existing = await supabaseRequest("player_accounts?select=game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
+    if (!existing || !existing.length) return response.status(404).json({ error: "No se encontró la cuenta." });
+    if (existing[0].game_data && existing[0].game_data._leaderboard) gameData._leaderboard = existing[0].game_data._leaderboard;
     const rows = await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(accountCode), {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
@@ -141,6 +144,41 @@ app.put("/api/accounts/:code", async (request, response) => {
   }
 });
 
+
+app.post("/api/leaderboard/publish", async (request, response) => {
+  try {
+    const accountCode = normalizeAccountCode(request.body && request.body.accountCode);
+    if (!/^[A-F0-9]{32}$/.test(accountCode)) return response.status(400).json({ error: "Código de cuenta no válido." });
+    const name = String(request.body.playerName || "JUGADOR").replace(/[<>]/g, "").trim().slice(0, 20) || "JUGADOR";
+    const trophies = Math.max(0, Math.min(1000000, Math.floor(Number(request.body.trophies) || 0)));
+    const wins = Math.max(0, Math.min(1000000, Math.floor(Number(request.body.wins) || 0)));
+    const existing = await supabaseRequest("player_accounts?select=game_data&account_code=eq." + encodeURIComponent(accountCode) + "&limit=1");
+    if (!existing || !existing.length) return response.status(404).json({ error: "No se encontró la cuenta." });
+    const gameData = existing[0].game_data || {};
+    gameData._leaderboard = { name, trophies, wins };
+    const rows = await supabaseRequest("player_accounts?account_code=eq." + encodeURIComponent(accountCode), {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ game_data: gameData, updated_at: new Date().toISOString() })
+    });
+    if (!rows || !rows.length) return response.status(404).json({ error: "No se encontró la cuenta." });
+    return response.json({ published: true });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo publicar la clasificación." });
+  }
+});
+
+app.get("/api/leaderboard", async (_request, response) => {
+  try {
+    const rows = await supabaseRequest("player_accounts?select=game_data&limit=1000");
+    const players = (rows || []).map((row) => row.game_data && row.game_data._leaderboard).filter((p) => p && typeof p.name === "string")
+      .map((p) => ({ name: p.name.slice(0, 20), trophies: Math.max(0, Number(p.trophies) || 0), wins: Math.max(0, Number(p.wins) || 0) }))
+      .sort((a, b) => b.trophies - a.trophies || b.wins - a.wins).slice(0, 100);
+    return response.json({ players });
+  } catch (error) {
+    return response.status(500).json({ error: error.message || "No se pudo cargar la clasificación." });
+  }
+});
 
 app.get("/api/rooms/:code", (request, response) => {
   const code = String(request.params.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
