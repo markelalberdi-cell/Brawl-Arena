@@ -172,9 +172,9 @@ body.control-desktop #gameScreen .controls{display:flex!important;flex-direction
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const UPDATE_GIFT_ID="update-2026-12-31-bea-pass-level-50";
+const UPDATE_GIFT_ID="update-2026-12-31-pass-season-start-jan-1";
 const BLING_PASS_START_MONTH="2027-01";
-const BEA_RELEASE_MONTH="2026-12";
+const BEA_RELEASE_MONTH="2027-01";
 const readNum=(k,d=0)=>{try{const v=localStorage.getItem(k);return v===null?d:(Number(v)||0)}catch(e){return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
 let trophies=readNum("ba_trophies"),coins=readNum("ba_coins",100),diamonds=readNum("ba_diamonds",0),blings=readNum("ba_blings",0),streak=readNum("ba_streak"),maxTrophies=readNum("ba_maxTrophies",trophies),bestStreak=readNum("ba_bestStreak",streak);
