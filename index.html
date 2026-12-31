@@ -2,7 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5313b9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brawl Arena">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <title>Brawl Arena</title>
 <style>
 *{box-sizing:border-box} :root{--ink:#11152d;--gold:#ffd52f}
@@ -172,7 +179,7 @@ body.control-desktop #gameScreen .controls{display:flex!important;flex-direction
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const UPDATE_GIFT_ID="update-2026-12-31-piper-dec-bea-jan";
+const UPDATE_GIFT_ID="update-2026-12-31-pwa-installable";
 const BLING_PASS_START_MONTH="2027-01";
 const BEA_RELEASE_MONTH="2027-01";
 const PIPER_RELEASE_MONTH="2026-12";
@@ -359,6 +366,13 @@ function update(dt){elapsed+=dt;
  if(player.hp<=0){player.hp=0;if(currentMode==="heist"){if(!heistRespawning){heistRespawning=true;heistRespawnTimer=2.5;player.inv=3;$ ("respawnOverlay").classList.add("active");$ ("respawnNumber").textContent="2.5";$ ("status").textContent="💫 ¡Has sido derrotado! Reapareces en 2,5 segundos...";}}else finishGame(currentMode==="survival"&&score>=1500)}}
 function loop(t){if(!alive)return;const dt=last?Math.min((t-last)/1000,.05):.016;last=t;update(dt);updateStats();draw();if(alive)raf=requestAnimationFrame(loop)}
 updateMenu();refreshShop();for(let i=0;i<6;i++)$("hero"+i).classList.toggle("selected",i===selectedHero);if(!shellyUnlocked){$("hero3").classList.add("locked");$("hero3").querySelector("p").textContent="🔒 Se desbloquea con 100 copas"}else{$("hero3").classList.remove("locked")}refreshTrophyRoad();if(piperUnlocked){$("hero4").classList.remove("locked");$("hero4").querySelector("p").textContent="Francotiradora · Personaje del Brawl Pass"}if(isHeroUnlocked(5)){$("hero5").classList.remove("locked");$("hero5").querySelector("p").textContent="Disparo crítico · Gran alcance";$("beaComingSoon").classList.add("hidden")}refreshPassCountdown();refreshPassScreen();refreshMissions();updateLobbyNotifications();setInterval(refreshPassCountdown,1000);showScreen("menu");
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js").catch(error => console.warn("No se pudo activar el modo instalable:", error));
+  });
+}
 </script>
 </body>
 </html>
